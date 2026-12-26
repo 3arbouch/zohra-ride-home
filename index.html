@@ -19,22 +19,22 @@ article{margin:auto 7%;max-width:510px;padding:32px 0}h1{font:italic 1000 clamp(
 <p>Lunch won’t cook itself. Race through the Medina and downtown Tunis to get Zohra home.</p>
 <button id="start">Play now &nbsp; →</button>
 <progress id="load" value="0" max="1" hidden></progress>
-<div id="tip">Use A and D to steer, W to accelerate, S to brake and Space to jump. Press P to pause and R to retry.</div>
+<div id="tip">Use A and D to steer, W to accelerate, S to brake and Space to jump. Hold for more height. Press P to pause and R to retry.</div>
 </article></section>
 <div id="tools"><button id="share">Share</button><button id="pause" hidden>Pause</button><button id="retry" hidden>Retry</button><button id="mute" hidden>Sound</button><button id="expand">Full screen</button></div>
-<div id="touch" hidden><button data-hold="1">◀</button><button data-hold="2">▶</button><button id="brake" data-hold="4">Brake</button><button data-hold="8">Gas</button><button id="jump">Jump</button></div>
+<div id="touch" hidden><button data-hold="1">◀</button><button data-hold="2">▶</button><button id="brake" data-hold="4">Brake</button><button data-hold="8">Gas</button><button id="jump" data-hold="16">Jump</button></div>
 </main>
 <script>
 const $=id=>document.getElementById(id),mobile=matchMedia('(pointer:coarse)').matches,canvas=$('ride');
 let instance,mask=0;
-if(mobile)$('tip').textContent='Turn your phone sideways. Tap the screen to start. Use the arrows to steer and the jump button to clear obstacles.';
+if(mobile)$('tip').textContent='Turn your phone sideways. Tap the screen to start. Use the arrows to steer and hold Jump for more height.';
 function send(n){instance?.SendMessage('Avenue Rush','WebTap',String(n));canvas.focus()}
 function hold(n){mask=n;instance?.SendMessage('Avenue Rush','WebHold',String(mask))}
 for(const el of document.querySelectorAll('[data-hold]')){
-const bit=Number(el.dataset.hold);el.onpointerdown=e=>{e.preventDefault();el.setPointerCapture(e.pointerId);hold(mask|bit)};
+const bit=Number(el.dataset.hold);el.onpointerdown=e=>{e.preventDefault();el.setPointerCapture(e.pointerId);hold(mask|bit);if(bit===16)send(1)};
 el.onlostpointercapture=el.onpointercancel=el.onpointerup=()=>hold(mask&~bit)}
 window.addEventListener('blur',()=>hold(0));
-$('jump').onpointerdown=e=>{e.preventDefault();send(1)};
+
 $('pause').onclick=()=>send(2);$('retry').onclick=()=>send(4);$('mute').onclick=()=>send(8);
 $('expand').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('game').requestFullscreen()}catch{$('expand').textContent='Unavailable'}};
 document.onfullscreenchange=()=>{$('expand').textContent=document.fullscreenElement?'Exit full screen':'Full screen'};
@@ -44,15 +44,15 @@ let button=$('start');button.disabled=true;button.textContent='Loading…';$('lo
 $('tip').textContent='First ride takes a little longer to load. Keep this tab open.';
 try{
 if(!document.createElement('canvas').getContext('webgl2'))throw Error('WebGL 2 is unavailable. Try a browser with hardware acceleration enabled.');
-await new Promise((ok,no)=>{let s=document.createElement('script');s.src='Build/PublicRide.loader.js?v=rajli1';s.onload=ok;s.onerror=()=>no(Error('Could not download the game.'));document.body.append(s)});
+await new Promise((ok,no)=>{let s=document.createElement('script');s.src='Build/PublicRide.loader.js?v=power1';s.onload=ok;s.onerror=()=>no(Error('Could not download the game.'));document.body.append(s)});
 function playerLog(message){
  const text=String(message).trim();
  if(text.startsWith('STORY lunch')){$('touch').hidden=true;$('tools').hidden=true}
  if(text.startsWith('INTRO ')){$('touch').hidden=!mobile;$('tools').hidden=false}
  console.log(message)
 }
-instance=await createUnityInstance(canvas,{print:playerLog,dataUrl:'Build/PublicRide.data.unityweb?v=rajli1',frameworkUrl:'Build/PublicRide.framework.js.unityweb?v=rajli1',codeUrl:'Build/PublicRide.wasm.unityweb?v=rajli1',streamingAssetsUrl:'StreamingAssets',companyName:'Avenue',productName:'Zohra Ride Home',productVersion:'1.0',devicePixelRatio:Math.min(1,1440/Math.max(innerWidth,innerHeight)),showBanner:(s,t)=>{console.log(t,s);if(t==='error')$('tip').textContent=s}},p=>{$('load').value=p;button.textContent=p>.89?'Starting engine…':'Loading '+Math.round(100*p)+'%'});
-$('cover').hidden=true;$('tools').className='running';for(let n of ['pause','retry','mute'])$(n).hidden=false;
+instance=await createUnityInstance(canvas,{print:playerLog,dataUrl:'Build/PublicRide.data.unityweb?v=power1',frameworkUrl:'Build/PublicRide.framework.js.unityweb?v=power1',codeUrl:'Build/PublicRide.wasm.unityweb?v=power1',streamingAssetsUrl:'StreamingAssets',companyName:'Avenue',productName:'Zohra Ride Home',productVersion:'1.0',devicePixelRatio:Math.min(1,1440/Math.max(innerWidth,innerHeight)),showBanner:(s,t)=>{console.log(t,s);if(t==='error')$('tip').textContent=s}},p=>{$('load').value=p;button.textContent=p>.89?'Starting engine…':'Loading '+Math.round(100*p)+'%'});
+instance.SendMessage('Avenue Rush','WebTouchLayout',mobile?'1':'0');$('cover').hidden=true;$('tools').className='running';for(let n of ['pause','retry','mute'])$(n).hidden=false;
 $('touch').hidden=!mobile;$('rotate').hidden=!mobile;canvas.focus();
 }catch(e){button.textContent='Try again';button.disabled=false;button.onclick=()=>location.reload();$('tip').textContent=e.message||String(e);console.error(e)}
 };
