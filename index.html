@@ -44,8 +44,14 @@ let button=$('start');button.disabled=true;button.textContent='Loading…';$('lo
 $('tip').textContent='First ride takes a little longer to load. Keep this tab open.';
 try{
 if(!document.createElement('canvas').getContext('webgl2'))throw Error('WebGL 2 is unavailable. Try a browser with hardware acceleration enabled.');
-await new Promise((ok,no)=>{let s=document.createElement('script');s.src='Build/PublicRide.loader.js';s.onload=ok;s.onerror=()=>no(Error('Could not download the game.'));document.body.append(s)});
-instance=await createUnityInstance(canvas,{dataUrl:'Build/PublicRide.data.unityweb',frameworkUrl:'Build/PublicRide.framework.js.unityweb',codeUrl:'Build/PublicRide.wasm.unityweb',streamingAssetsUrl:'StreamingAssets',companyName:'Avenue',productName:'Zohra Ride Home',productVersion:'1.0',devicePixelRatio:Math.min(1,1440/Math.max(innerWidth,innerHeight)),showBanner:(s,t)=>{console.log(t,s);if(t==='error')$('tip').textContent=s}},p=>{$('load').value=p;button.textContent=p>.89?'Starting engine…':'Loading '+Math.round(100*p)+'%'});
+await new Promise((ok,no)=>{let s=document.createElement('script');s.src='Build/PublicRide.loader.js?v=rajli1';s.onload=ok;s.onerror=()=>no(Error('Could not download the game.'));document.body.append(s)});
+function playerLog(message){
+ const text=String(message).trim();
+ if(text.startsWith('STORY lunch')){$('touch').hidden=true;$('tools').hidden=true}
+ if(text.startsWith('INTRO ')){$('touch').hidden=!mobile;$('tools').hidden=false}
+ console.log(message)
+}
+instance=await createUnityInstance(canvas,{print:playerLog,dataUrl:'Build/PublicRide.data.unityweb?v=rajli1',frameworkUrl:'Build/PublicRide.framework.js.unityweb?v=rajli1',codeUrl:'Build/PublicRide.wasm.unityweb?v=rajli1',streamingAssetsUrl:'StreamingAssets',companyName:'Avenue',productName:'Zohra Ride Home',productVersion:'1.0',devicePixelRatio:Math.min(1,1440/Math.max(innerWidth,innerHeight)),showBanner:(s,t)=>{console.log(t,s);if(t==='error')$('tip').textContent=s}},p=>{$('load').value=p;button.textContent=p>.89?'Starting engine…':'Loading '+Math.round(100*p)+'%'});
 $('cover').hidden=true;$('tools').className='running';for(let n of ['pause','retry','mute'])$(n).hidden=false;
 $('touch').hidden=!mobile;$('rotate').hidden=!mobile;canvas.focus();
 }catch(e){button.textContent='Try again';button.disabled=false;button.onclick=()=>location.reload();$('tip').textContent=e.message||String(e);console.error(e)}
