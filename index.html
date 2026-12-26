@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,"><title>Zohra • Ride Home | elevenlabs.io</title>
+<meta name="description" content="Race a moped through the souks of Tunis. Dodge carts, collect harissa and get home in time for lunch.">
+<meta property="og:title" content="Zohra • Ride Home | elevenlabs.io"><meta property="og:image" content="https://3arbouch.github.io/zohra-ride-home/tunis.jpg">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#fff9ea;background:#082528;font:16px system-ui,sans-serif;overflow:hidden}button{cursor:pointer;color:inherit;background:#123d41;border:1px solid #fff4;border-radius:12px;padding:11px 18px;font:bold 15px system-ui;touch-action:none;user-select:none;-webkit-user-select:none}button:focus-visible{outline:3px solid #ffbc26}button:hover,button:active{filter:brightness(1.2)}[hidden]{display:none!important}main,#cover,canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}canvas{outline:0}#cover{display:flex;align-items:center;background:linear-gradient(90deg,#042124 4%,#052225ef 27%,#05222588 48%,transparent 75%),url(zohra.jpg) center 42%/cover;overflow:auto}
+article{margin:auto 7%;max-width:510px;padding:32px 0}h1{font:italic 1000 clamp(64px,9vw,140px)/.84 system-ui;letter-spacing:-.065em;margin:.18em 0 .27em}em{color:#ffbf32}small{color:#95edca;font-weight:bold;letter-spacing:.16em}p{font-size:clamp(16px,1.6vw,23px);max-width:385px;line-height:1.4}#start,#jump{background:#ffbf32;color:#032628;border:0}#start{font-size:20px;padding:15px 35px;min-width:212px}#tip{font-size:14px;line-height:1.5;margin-top:17px;max-width:420px}#tools{position:absolute;right:18px;top:18px;display:flex;gap:8px}#tools button{background:#082528df}#tools.running{top:auto;bottom:12px;right:auto;left:12px}#tools.running button{font-size:13px;padding:7px 11px;opacity:.82}progress{width:100%;accent-color:#ffd155;display:block;margin-top:16px}#touch{position:absolute;inset:auto 0 max(12px,env(safe-area-inset-bottom)) 0;display:flex;gap:6px;padding:0 3vw;pointer-events:none}#touch button{pointer-events:auto;min-width:12vw;height:60px;font-size:19px;opacity:.88}#brake{margin-left:auto}#rotate{display:none}
+@media(pointer:coarse){#tools.running{left:50%;bottom:auto;top:18%;transform:translateX(-50%);gap:3px}#tools.running button{font-size:11px;padding:5px 7px}#tools.running #share{display:none}}
+@media(max-aspect-ratio:1/1){#cover{background-position:75% center;background-image:linear-gradient(0deg,#031f23 9%,#032326cc 49%,transparent 100%),url(zohra.jpg)}article{margin:auto 6% 0}#rotate{display:block;position:absolute;top:5%;text-align:center;width:100%;font-weight:bold;background:#082528e0;padding:12px}}
+@media(max-height:550px){article{padding:8px 0}h1{font-size:14vh}p{max-width:46vw;font-size:14px}#tip{font-size:12px;margin-top:9px}#start{padding:9px}#touch button{height:46px}}
+</style></head>
+<body><main id="game">
+<canvas tabindex="0" id="ride" aria-label="Zohra Ride Home"></canvas>
+<div id="rotate" hidden>Turn your phone sideways to ride</div>
+<section id="cover"><article>
+<small>TUNIS &nbsp; / &nbsp; <span lang="ar" dir="rtl">تونس</span></small>
+<h1>ZOHRA<br><em>RIDE<br>HOME</em></h1>
+<p>Lunch won’t cook itself. Race through the Medina and downtown Tunis to get Zohra home.</p>
+<button id="start">Play now &nbsp; →</button>
+<progress id="load" value="0" max="1" hidden></progress>
+<div id="tip">Use A and D to steer, W to accelerate, S to brake and Space to jump. Press P to pause and R to retry.</div>
+</article></section>
+<div id="tools"><button id="share">Share</button><button id="pause" hidden>Pause</button><button id="retry" hidden>Retry</button><button id="mute" hidden>Sound</button><button id="expand">Full screen</button></div>
+<div id="touch" hidden><button data-hold="1">◀</button><button data-hold="2">▶</button><button id="brake" data-hold="4">Brake</button><button data-hold="8">Gas</button><button id="jump">Jump</button></div>
+</main>
+<script>
+const $=id=>document.getElementById(id),mobile=matchMedia('(pointer:coarse)').matches,canvas=$('ride');
+let instance,mask=0;
+if(mobile)$('tip').textContent='Turn your phone sideways. Tap the screen to start. Use the arrows to steer and the jump button to clear obstacles.';
+function send(n){instance?.SendMessage('Avenue Rush','WebTap',String(n));canvas.focus()}
+function hold(n){mask=n;instance?.SendMessage('Avenue Rush','WebHold',String(mask))}
+for(const el of document.querySelectorAll('[data-hold]')){
+const bit=Number(el.dataset.hold);el.onpointerdown=e=>{e.preventDefault();el.setPointerCapture(e.pointerId);hold(mask|bit)};
+el.onlostpointercapture=el.onpointercancel=el.onpointerup=()=>hold(mask&~bit)}
+window.addEventListener('blur',()=>hold(0));
+$('jump').onpointerdown=e=>{e.preventDefault();send(1)};
+$('pause').onclick=()=>send(2);$('retry').onclick=()=>send(4);$('mute').onclick=()=>send(8);
+$('expand').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('game').requestFullscreen()}catch{$('expand').textContent='Unavailable'}};
+document.onfullscreenchange=()=>{$('expand').textContent=document.fullscreenElement?'Exit full screen':'Full screen'};
+$('share').onclick=async()=>{try{if(navigator.share)await navigator.share({title:'Zohra Ride Home',url:location.href});else{await navigator.clipboard.writeText(location.href);$('share').textContent='Link copied'}}catch{}};
+$('start').onclick=async()=>{
+let button=$('start');button.disabled=true;button.textContent='Loading…';$('load').hidden=false;
+$('tip').textContent='First ride takes a little longer to load. Keep this tab open.';
+try{
+if(!document.createElement('canvas').getContext('webgl2'))throw Error('WebGL 2 is unavailable. Try a browser with hardware acceleration enabled.');
+await new Promise((ok,no)=>{let s=document.createElement('script');s.src='Build/PublicRide.loader.js';s.onload=ok;s.onerror=()=>no(Error('Could not download the game.'));document.body.append(s)});
+instance=await createUnityInstance(canvas,{dataUrl:'Build/PublicRide.data.unityweb',frameworkUrl:'Build/PublicRide.framework.js.unityweb',codeUrl:'Build/PublicRide.wasm.unityweb',streamingAssetsUrl:'StreamingAssets',companyName:'Avenue',productName:'Zohra Ride Home',productVersion:'1.0',devicePixelRatio:Math.min(1,1440/Math.max(innerWidth,innerHeight)),showBanner:(s,t)=>{console.log(t,s);if(t==='error')$('tip').textContent=s}},p=>{$('load').value=p;button.textContent=p>.89?'Starting engine…':'Loading '+Math.round(100*p)+'%'});
+$('cover').hidden=true;$('tools').className='running';for(let n of ['pause','retry','mute'])$(n).hidden=false;
+$('touch').hidden=!mobile;$('rotate').hidden=!mobile;canvas.focus();
+}catch(e){button.textContent='Try again';button.disabled=false;button.onclick=()=>location.reload();$('tip').textContent=e.message||String(e);console.error(e)}
+};
+</script></body></html>
